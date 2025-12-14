@@ -1,0 +1,45 @@
+#include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+
+#include "config.h"
+#include "player.h"
+
+int main() {
+    /// --- Delta time ---
+    sf::Clock deltaClock;
+
+    // --- Window initialization ---
+    sf::RenderWindow window(sf::VideoMode({Config::WIDTH, Config::HEIGHT}), "RayCasting");
+    window.setFramerateLimit(Config::FPS);
+    window.clear(sf::Color::Black);
+
+    /// --- Camera Initialization in the center of the window ---
+    Player player(Config::WIDTH / 2, Config::HEIGHT / 2);
+
+    // --- Main loop ---
+    while (window.isOpen()) {
+        sf::Time deltaTime = deltaClock.restart();
+        float dt = deltaTime.asSeconds();
+
+        // --- Event polling ---
+        while (const std::optional event = window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                window.close();
+            }
+            else if (const auto *keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+                if (keyPressed->scancode == sf::Keyboard::Scancode::Escape) {
+                    window.close();
+                }
+            }
+        }
+
+        /// --- Drawing here ---
+        window.clear(sf::Color::Black);
+        player.draw(window);
+        player.move(dt);
+        player.update();
+
+        window.display();
+    }
+    return 0;
+}
