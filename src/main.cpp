@@ -2,6 +2,7 @@
 #include <SFML/Window.hpp>
 
 #include "config.h"
+#include "map.h"
 #include "player.h"
 
 int main() {
@@ -15,6 +16,9 @@ int main() {
 
     /// --- Camera Initialization in the center of the window ---
     Player player(Config::WIDTH / 2, Config::HEIGHT / 2);
+
+    Map map;
+    //map.generateMap();
 
     // --- Main loop ---
     while (window.isOpen()) {
@@ -35,6 +39,7 @@ int main() {
 
         /// --- Drawing here ---
         window.clear(sf::Color::Black);
+        map.draw_map(window);
         player.draw(window);
         player.move(dt);
         player.update();

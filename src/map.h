@@ -4,6 +4,7 @@
 #include <stack>
 #include <random>
 #include <chrono>
+#include <SFML/Graphics.hpp>
 
 #include "config.h"
 
@@ -22,6 +23,8 @@ private:
     std::vector<Cell> grid;
     std::stack<Cell*> stack; // for backtracking
 
+    std::mt19937 rng;
+
     Cell* current = nullptr;
 
     static int getIndex(int i, int j) {
@@ -33,11 +36,13 @@ private:
 
 public:
     Map() {
+        rng.seed(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+
         grid.reserve(Config::ROWS * Config::COLUMNS);
 
         // filling the map with squares for now
-        for (int i = 0; i < Config::COLUMNS; i++) {
-            for (int j = 0; j < Config::ROWS; j++) {
+        for (int i = 0; i < Config::ROWS; i++) {
+            for (int j = 0; j < Config::COLUMNS; j++) {
                 grid.push_back({i, j});
             }
         }
@@ -45,15 +50,26 @@ public:
         current = &grid[0];
         current->visited = true;
         stack.push(current);
+
+        generateMap();
     }
 
     void generateMap() {
         while (!stack.empty()) {
+            current = stack.top();
             Cell* next = checkNeighbours(current);
 
             if (next != nullptr) {
                 next->visited = true;
-                stack.push(current);
+                stack.push(next);
+                removeWalls(current, next);
+                current = next;
+            }
+            else {
+                if (!stack.empty()) {
+                    //current = stack.top();
+                    stack.pop();
+                }
             }
         }
     }
@@ -73,15 +89,70 @@ public:
         if (neighbours.empty()) return nullptr;
 
         // creating random number
-        unsigned seed = std::chrono::high_resolution_clock::now().time_since_epoch().count();
-        std::mt19937 generator(seed);
-        std::uniform_int_distribution<int> distribution(1, 4);
-        int r = distribution(seed);
+        std::uniform_int_distribution<int> distribution(0, neighbours.size() - 1);
+        int r = distribution(rng);
 
-        return &grid[r];
+        return neighbours[r];
     }
 
-    void removeWalls(Cell* current, Cell* next) {
+    static void removeWalls(Cell* current, Cell* next) {
+        int dx = current->col - next->col;
+        int dy = current->row - next->row;
 
+        if (dx == 1) {
+            current->walls[3] = false;
+            next->walls[1] = false;
+        }
+        if (dx == -1) {
+            current->walls[1] = false;
+            next->walls[3] = false;
+        }
+        if (dy == 1) {
+            current->walls[0] = false;
+            next->walls[2] = false;
+        }
+        if (dy == -1) {
+            current->walls[2] = false;
+            next->walls[0] = false;
+        }
+    }
+
+    void draw_map(sf::RenderWindow& window) {
+        float cellSize = static_cast<float>(Config::CELL_SIZE);
+        sf::Color wallColor = sf::Color::White;
+
+        for (const auto& cell : grid) {
+            float x = cell.col * cellSize;
+            float y = cell.row * cellSize;
+
+            if (cell.walls[0]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x, y}, wallColor},
+                    sf::Vertex{{x + cellSize, y}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[1]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x + cellSize, y}, wallColor},
+                    sf::Vertex{{x + cellSize, y + cellSize}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[2]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x, y + cellSize}, wallColor},
+                    sf::Vertex{{x + cellSize, y + cellSize}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[3]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x, y}, wallColor},
+                    sf::Vertex{{x, y + cellSize}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+        }
     }
 };

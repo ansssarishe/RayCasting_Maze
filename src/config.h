@@ -8,7 +8,7 @@ namespace Config {
     const float PLAYER_SIZE = 20;
     const float KEYBOARD_VELOCITY = 100;
 
-    const int CELL_SIZE = 20;
+    const int CELL_SIZE = 50;
     const int COLUMNS = WIDTH / CELL_SIZE;
     const int ROWS = HEIGHT / CELL_SIZE;
 }
