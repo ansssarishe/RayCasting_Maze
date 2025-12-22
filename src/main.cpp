@@ -41,7 +41,7 @@ int main() {
         window.clear(sf::Color::Black);
         map.draw_map(window);
         player.draw(window);
-        player.move(dt);
+        player.move(dt, map);
         player.update();
 
         window.display();

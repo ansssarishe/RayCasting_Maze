@@ -117,6 +117,8 @@ public:
         }
     }
 
+
+
     void draw_map(sf::RenderWindow& window) {
         float cellSize = static_cast<float>(Config::CELL_SIZE);
         sf::Color wallColor = sf::Color::White;
@@ -155,4 +157,36 @@ public:
             }
         }
     }
+
+    int getCellIndex(float x, float y) {
+        int col = x / Config::CELL_SIZE;
+        int row = y / Config::CELL_SIZE;
+        return getIndex(col, row);
+    }
+
+    Cell* getCell(int index) {
+        return &grid[index];
+    }
 };
+
+bool isWall(Cell* current, Cell* next) {
+    int dx = current->col - next->col;
+    int dy = current->row - next->row;
+
+    if (dx == 0 && dy == 0) return false;
+
+    if (dx == 1) {
+        if (!current->walls[3] && !next->walls[1]) return false;
+    }
+    if (dx == -1) {
+        if (!current->walls[1] && !next->walls[3]) return false;
+    }
+    if (dy == 1) {
+        if (!current->walls[0] && !next->walls[2]) return false;
+    }
+    if (dy == -1) {
+        if (!current->walls[2] && !next->walls[0]) return false;
+    }
+
+    return true;
+}

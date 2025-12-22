@@ -5,7 +5,7 @@ namespace Config {
     const int HEIGHT = 600;
     constexpr int FPS = 60;
 
-    const float PLAYER_SIZE = 20;
+    const float PLAYER_SIZE = 10;
     const float KEYBOARD_VELOCITY = 100;
 
     const int CELL_SIZE = 50;

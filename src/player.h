@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "config.h"
+#include "map.h"
 
 
 class Player {
@@ -31,7 +32,7 @@ public:
         window.draw(shape);
     }
 
-    void move(float dt) {
+    void move(float dt, Map& map) {
 
         xvel = 0;
         yvel = 0;
@@ -47,13 +48,23 @@ public:
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::D)) {
             xvel = Config::KEYBOARD_VELOCITY;
         }
+
+        int firstIndex = map.getCellIndex(xpos, ypos);
+        int secondIndex = map.getCellIndex(xpos + xvel * dt, ypos + yvel * dt);
+
+        if (!isWall(map.getCell(firstIndex), map.getCell(secondIndex))) {
         xpos += xvel * dt;
         ypos += yvel * dt;
+        }
 
-        if (xpos < 0) xpos = 0;
-        if (xpos > Config::WIDTH) xpos = Config::WIDTH;
-        if (ypos < 0) ypos = 0;
-        if (ypos > Config::HEIGHT) ypos = Config::HEIGHT;
+        if (xpos - Config::PLAYER_SIZE < 0) xpos = 0 + Config::PLAYER_SIZE;
+        if (xpos + Config::PLAYER_SIZE > Config::WIDTH) xpos = Config::WIDTH - Config::PLAYER_SIZE;
+        if (ypos - Config::PLAYER_SIZE < 0) ypos = 0 + Config::PLAYER_SIZE;
+        if (ypos + Config::PLAYER_SIZE > Config::HEIGHT) ypos = Config::HEIGHT - Config::PLAYER_SIZE;
+    }
+
+    void check_wall_collision(Map& map) {
+        //
     }
 
     void update() {
