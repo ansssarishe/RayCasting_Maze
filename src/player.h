@@ -48,40 +48,49 @@ public:
         }
 
         // --- Checking Collision With Cell Walls ---
-        float newxpos = xpos + xvel * dt;
-        float newypos = ypos + yvel * dt;
+        if (xvel != 0) {
+            float newxpos = xpos + xvel * dt;
 
-        int i_index = map.getCellIndex(xpos, ypos);
-        int f_index_h = i_index;
-        int f_index_v = i_index;
-        if (xvel > 0) {
-            f_index_h = map.getCellIndex(xpos + xvel * dt + Config::PLAYER_SIZE, ypos);
-        } else {
-            f_index_h = map.getCellIndex(xpos + xvel * dt - Config::PLAYER_SIZE, ypos);
+            float edgeX = (xvel > 0) ? newxpos + Config::PLAYER_SIZE : newxpos - Config::PLAYER_SIZE;
+            int wallIndex = (xvel > 0) ? 1 : 3;
+
+            int next_top = map.getCellIndex(edgeX, ypos - Config::PLAYER_SIZE);
+            int next_bottom = map.getCellIndex(edgeX, ypos + Config::PLAYER_SIZE);
+
+            int curr_top = map.getCellIndex((xvel > 0) ? xpos + Config::PLAYER_SIZE : xpos - Config::PLAYER_SIZE, ypos - Config::PLAYER_SIZE);
+            int curr_bottom = map.getCellIndex((xvel > 0) ? xpos + Config::PLAYER_SIZE : xpos - Config::PLAYER_SIZE, ypos + Config::PLAYER_SIZE);
+
+            bool collision = false;
+            if (next_top != curr_top && map.getCell(curr_top)->walls[wallIndex]) collision = true;
+            if (next_bottom != curr_bottom && map.getCell(curr_bottom)->walls[wallIndex]) collision = true;
+
+            if (next_top != next_bottom && map.getCell(next_bottom)->walls[0]) collision = true;
+
+            if (collision) xvel = 0;
+            else xpos = newxpos;
         }
-        //f_index_h = map.getCellIndex(xpos + xvel * dt + Config::PLAYER_SIZE / 2, ypos);
-        if (yvel > 0) {
-            f_index_v = map.getCellIndex(xpos, ypos + yvel * dt + Config::PLAYER_SIZE);
-        } else {
-            f_index_v = map.getCellIndex(xpos, ypos + yvel * dt - Config::PLAYER_SIZE);
+
+        if (yvel != 0) {
+            float newypos = ypos + yvel * dt;
+
+            float edgeY = (yvel > 0) ? newypos + Config::PLAYER_SIZE : newypos - Config::PLAYER_SIZE;
+            int wallIndex = (yvel > 0) ? 2 : 0;
+
+            int next_left = map.getCellIndex(xpos - Config::PLAYER_SIZE, edgeY);
+            int next_right = map.getCellIndex(xpos + Config::PLAYER_SIZE, edgeY);
+
+            int curr_left = map.getCellIndex(xpos - Config::PLAYER_SIZE, (yvel > 0) ? ypos + Config::PLAYER_SIZE : ypos - Config::PLAYER_SIZE);
+            int curr_right = map.getCellIndex(xpos + Config::PLAYER_SIZE, (yvel > 0) ? ypos + Config::PLAYER_SIZE : ypos - Config::PLAYER_SIZE);
+
+            bool collision = false;
+            if (next_left != curr_left && map.getCell(curr_left)->walls[wallIndex]) collision = true;
+            if (next_right != curr_right && map.getCell(curr_right)->walls[wallIndex]) collision = true;
+
+            if (next_right != next_left && map.getCell(next_left)->walls[1]) collision = true;
+
+            if (collision) yvel = 0;
+            else ypos = newypos;
         }
-        //f_index_v = map.getCellIndex(xpos, ypos + yvel * dt + Config::PLAYER_SIZE / 2);
-        if (map.getCell(i_index) != map.getCell(f_index_h)) {
-            if (newxpos < xpos && map.getCell(i_index)->walls[3]) {
-                xvel = 0;
-            } else if (newxpos > xpos && map.getCell(i_index)->walls[1]) {
-                xvel = 0;
-            }
-        }
-        if (map.getCell(i_index) != map.getCell(f_index_v)) {
-            if (newypos < ypos && map.getCell(i_index)->walls[0]) {
-                yvel = 0;
-            } else if (newypos > ypos && map.getCell(i_index)->walls[2]) {
-                yvel = 0;
-            }
-        }
-        xpos += xvel * dt;
-        ypos += yvel * dt;
 
         if (xpos - Config::PLAYER_SIZE < 0) xpos = 0 + Config::PLAYER_SIZE;
         if (xpos + Config::PLAYER_SIZE > Config::WIDTH) xpos = Config::WIDTH - Config::PLAYER_SIZE;
