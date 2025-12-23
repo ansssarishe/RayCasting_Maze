@@ -15,7 +15,7 @@ int main() {
     window.clear(sf::Color::Black);
 
     /// --- Camera Initialization in the center of the window ---
-    Player player(Config::WIDTH / 2, Config::HEIGHT / 2);
+    Player player(Config::WIDTH / 2 + Config::CELL_SIZE / 2, Config::HEIGHT / 2 + Config::CELL_SIZE / 2);
 
     Map map;
     //map.generateMap();
@@ -37,7 +37,7 @@ int main() {
             }
         }
 
-        /// --- Drawing here ---
+        /// --- Drawing and updating here ---
         window.clear(sf::Color::Black);
         map.draw_map(window);
         player.draw(window);

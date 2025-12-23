@@ -28,5 +28,5 @@ std::vector<std::vector<char>> mini_map = {
 };
 
 void draw_map(sf::RenderWindow& window) {
-    for
+    //
 }

@@ -120,7 +120,7 @@ public:
 
 
     void draw_map(sf::RenderWindow& window) {
-        float cellSize = static_cast<float>(Config::CELL_SIZE);
+        auto cellSize = static_cast<float>(Config::CELL_SIZE);
         sf::Color wallColor = sf::Color::White;
 
         for (const auto& cell : grid) {
@@ -187,6 +187,33 @@ bool isWall(Cell* current, Cell* next) {
     if (dy == -1) {
         if (!current->walls[2] && !next->walls[0]) return false;
     }
+    return true;
+}
 
+bool isWallHorizontal(Cell* current, Cell* next) {
+    int dx = current->col - next->col;
+
+    if (dx == 0) return false;
+
+    if (dx == 1) {
+        if (!current->walls[3] && !next->walls[1]) return false;
+    }
+    if (dx == -1) {
+        if (!current->walls[1] && !next->walls[3]) return false;
+    }
+    return true;
+}
+
+bool isWallVertical(Cell* current, Cell* next) {
+    int dy = current->row - next->row;
+
+    if (dy == 0) return false;
+
+    if (dy == 1) {
+        if (!current->walls[0] && !next->walls[2]) return false;
+    }
+    if (dy == -1) {
+        if (!current->walls[2] && !next->walls[0]) return false;
+    }
     return true;
 }
