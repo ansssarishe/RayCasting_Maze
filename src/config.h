@@ -11,4 +11,9 @@ namespace Config {
     const int CELL_SIZE = 50;
     const int COLUMNS = WIDTH / CELL_SIZE;
     const int ROWS = HEIGHT / CELL_SIZE;
+
+    const float line_length = 150;
+    const float ANGULAR_VELOCITY = 2;
+    const float FOV = 90;
+    const float HALF_FOV = FOV / 2;
 }

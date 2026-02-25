@@ -167,28 +167,33 @@ public:
     Cell* getCell(int index) {
         return &grid[index];
     }
+
+    bool isWall(float x1, float y1, float x2, float y2) {
+        Cell* current = &grid[getIndex(x1, y1)];
+        Cell* next = &grid[getIndex(x2, y2)];
+
+        int dx = current->col - next->col;
+        int dy = current->row - next->row;
+
+        if (dx == 0 && dy == 0) return false;
+
+        if (dx == 1) {
+            if (!current->walls[3] && !next->walls[1]) return false;
+        }
+        if (dx == -1) {
+            if (!current->walls[1] && !next->walls[3]) return false;
+        }
+        if (dy == 1) {
+            if (!current->walls[0] && !next->walls[2]) return false;
+        }
+        if (dy == -1) {
+            if (!current->walls[2] && !next->walls[0]) return false;
+        }
+        return true;
+    }
 };
 
-bool isWall(Cell* current, Cell* next) {
-    int dx = current->col - next->col;
-    int dy = current->row - next->row;
 
-    if (dx == 0 && dy == 0) return false;
-
-    if (dx == 1) {
-        if (!current->walls[3] && !next->walls[1]) return false;
-    }
-    if (dx == -1) {
-        if (!current->walls[1] && !next->walls[3]) return false;
-    }
-    if (dy == 1) {
-        if (!current->walls[0] && !next->walls[2]) return false;
-    }
-    if (dy == -1) {
-        if (!current->walls[2] && !next->walls[0]) return false;
-    }
-    return true;
-}
 
 bool isWallHorizontal(Cell* current, Cell* next) {
     int dx = current->col - next->col;
