@@ -225,8 +225,24 @@ public:
             rays.append(sf::Vertex{{xpos, ypos}, sf::Color::Yellow});
             rays.append(sf::Vertex{{hitX, hitY}, sf::Color::Yellow});
 
+            draw_rectangle(hitX, hitY, i, window, perpWallDist);
         }
-        window.draw(rays);
-        //window.draw(vertices);
+        //window.draw(rays);
+
+    }
+
+    void draw_rectangle(float hitX, float hitY, int i, sf::RenderWindow& window, float perpWallDist) {
+        float stepX = Config::WIDTH / Config::FOV;
+        float currXpos = stepX * i + Config::WIDTH / 2;
+
+        //float dist_ray = pow((hitX - xpos), 2) + pow((hitY - ypos), 2);
+        float ysize = Config::HEIGHT / perpWallDist * 13.f;
+
+        sf::RectangleShape rect;
+        rect.setSize({stepX, ysize});
+        uint8_t alpha = std::max(0, std::min(255, int(255 / (1 + perpWallDist * 0.05))));
+        rect.setFillColor(sf::Color(255, 255, 255, alpha));
+        rect.setPosition({currXpos, Config::HEIGHT / 2 - ysize / 2});
+        window.draw(rect);
     }
 };

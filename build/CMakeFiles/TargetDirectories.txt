@@ -1,0 +1,3 @@
+/Users/ansstsvv/Coding/RayCasting/build/CMakeFiles/RayCasting.dir
+/Users/ansstsvv/Coding/RayCasting/build/CMakeFiles/edit_cache.dir
+/Users/ansstsvv/Coding/RayCasting/build/CMakeFiles/rebuild_cache.dir
