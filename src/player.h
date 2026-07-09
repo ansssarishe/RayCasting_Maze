@@ -21,9 +21,9 @@ public:
         xpos = x;
         ypos = y;
 
-        shape.setRadius(Config::PLAYER_SIZE);
-        shape.setOrigin({Config::PLAYER_SIZE, Config::PLAYER_SIZE});
-        shape.setPosition({x, y});
+        shape.setRadius(Config::PLAYER_SIZE * Config::minimapScale);
+        shape.setOrigin({Config::PLAYER_SIZE * Config::minimapScale, Config::PLAYER_SIZE * Config::minimapScale});
+        shape.setPosition({x * Config::minimapScale, y * Config::minimapScale});
         shape.setFillColor(sf::Color::Green);
     }
 
@@ -135,7 +135,7 @@ public:
     }
 
     void update() {
-        shape.setPosition({xpos, ypos});
+        shape.setPosition({xpos * Config::minimapScale, ypos * Config::minimapScale});
     }
 
     // --- Casting Rays ---

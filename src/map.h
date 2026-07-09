@@ -158,6 +158,55 @@ public:
         }
     }
 
+    void draw_minimap(sf::RenderWindow& window, float scale) {
+        auto cellSize = static_cast<float>(Config::CELL_SIZE);
+
+        sf::Color bgColor = sf::Color::Black;
+        sf::Color wallColor = sf::Color::White;
+
+        // --- BackGround Rectangle ---
+        sf::RectangleShape bg;
+        bg.setSize({Config::WIDTH * scale, Config::HEIGHT * scale});
+        bg.setPosition({0, 0});
+        bg.setFillColor(bgColor);
+        window.draw(bg);
+
+        // --- Minimap ---
+        for (const auto& cell : grid) {
+            float x = cell.col * cellSize;
+            float y = cell.row * cellSize;
+
+            if (cell.walls[0]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x * scale, y * scale}, wallColor},
+                    sf::Vertex{{(x + cellSize) * scale, y * scale}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[1]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{(x + cellSize) * scale, y * scale}, wallColor},
+                    sf::Vertex{{(x + cellSize) * scale, (y + cellSize) * scale}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[2]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x * scale, (y + cellSize) * scale}, wallColor},
+                    sf::Vertex{{(x + cellSize) * scale, (y + cellSize) * scale}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+            if (cell.walls[3]) {
+                sf::Vertex line[] = {
+                    sf::Vertex{{x * scale, y * scale} , wallColor},
+                    sf::Vertex{{x * scale, (y + cellSize) * scale}, wallColor},
+                };
+                window.draw(line, 2, sf::PrimitiveType::Lines);
+            }
+        }
+    }
+
     int getCellIndex(float x, float y) {
         int col = x / Config::CELL_SIZE;
         int row = y / Config::CELL_SIZE;

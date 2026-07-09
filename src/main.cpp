@@ -39,11 +39,12 @@ int main() {
 
         /// --- Drawing and updating here ---
         window.clear(sf::Color::Black);
-        map.draw_map(window);
-        player.draw(window);
+        //map.draw_map(window);
         player.cast_rays(window, map);
         player.move(dt, map);
         player.update();
+        map.draw_minimap(window, Config::minimapScale);
+        player.draw(window);
 
         window.display();
     }
